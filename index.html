@@ -125,7 +125,7 @@
     <p class="act-sub">An AR video diffusion model conditions every new chunk on a KV cache of past frames, and every denoising step sees the same cache.</p>
 
     <figure class="card fig qfig">
-      <svg viewBox="0 0 720 276" role="img" aria-label="At every denoising step the new chunk attends to all cached frames, including a flawed frame and frames generated before a prompt switch">
+      <svg viewBox="0 0 720 306" role="img" aria-label="At every denoising step the new chunk attends to all cached frames, including a flawed frame and frames generated before a prompt switch">
         <defs>
           <linearGradient id="memg" x1="0" x2="1"><stop offset="0" stop-color="#D7AEFB"/><stop offset="1" stop-color="#FDE293"/></linearGradient>
           <pattern id="errp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#AECBFA"/><rect width="2.5" height="6" fill="#EE675C"/></pattern>
@@ -135,8 +135,9 @@
         <rect x="276" y="3" width="76" height="18" rx="9" fill="#fff" stroke="#9AA0A6"/><text x="314" y="16" text-anchor="middle" class="qf-p" fill="#3C4043">prompt A</text>
         <rect x="564" y="3" width="76" height="18" rx="9" fill="#fff" stroke="#E37400"/><text x="602" y="16" text-anchor="middle" class="qf-p" fill="#B06000">prompt B</text>
         <line x1="546" y1="22" x2="546" y2="200" stroke="#E37400" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <rect x="440" y="3" width="92" height="18" fill="#fff"/><text x="530" y="16" text-anchor="end" class="qf-l"><tspan font-weight="700" fill="#B06000">Prompt switch</tspan></text>
         <g transform="translate(546,12)"><circle r="10" fill="#F29900" stroke="#fff" stroke-width="2"/><path d="M1.5 -6 L-3.5 1 L0 1 L-1.5 6 L3.5 -1 L0 -1 Z" fill="#fff"/></g>
-        <text x="546" y="214" text-anchor="middle" class="qf-ev">prompt switch</text>
+        
         <text x="156" y="32" text-anchor="middle" class="qf-g">sink</text>
         <text x="314" y="32" text-anchor="middle" class="qf-g">memory</text>
         <text x="442" y="32" text-anchor="middle" class="qf-g">recent</text>
@@ -156,7 +157,7 @@
         <rect x="292" y="84" width="44" height="22" rx="4" fill="url(#memg)"/>
         <rect x="360" y="84" width="44" height="22" rx="4" fill="#AECBFA"/>
         <rect x="420" y="84" width="44" height="22" rx="4" fill="#AECBFA"/>
-        <rect x="480" y="84" width="44" height="22" rx="4" fill="url(#errp)"/>
+        <rect x="480" y="84" width="44" height="22" rx="4" fill="#AECBFA"/>
         <line x1="532" y1="95" x2="574" y2="95" stroke="#9AA0A6" stroke-width="1.5" marker-end="url(#qarr)"/>
         <rect x="580" y="84" width="44" height="22" rx="4" fill="#80868B" stroke="#9AA0A6"/>
         <text x="92" y="129" text-anchor="end" class="qf-t">&#964;&#8322;</text>
@@ -166,7 +167,7 @@
         <rect x="292" y="114" width="44" height="22" rx="4" fill="url(#memg)"/>
         <rect x="360" y="114" width="44" height="22" rx="4" fill="#AECBFA"/>
         <rect x="420" y="114" width="44" height="22" rx="4" fill="#AECBFA"/>
-        <rect x="480" y="114" width="44" height="22" rx="4" fill="url(#errp)"/>
+        <rect x="480" y="114" width="44" height="22" rx="4" fill="#AECBFA"/>
         <line x1="532" y1="125" x2="574" y2="125" stroke="#9AA0A6" stroke-width="1.5" marker-end="url(#qarr)"/>
         <rect x="580" y="114" width="44" height="22" rx="4" fill="#BDC1C6" stroke="#9AA0A6"/>
         <text x="92" y="159" text-anchor="end" class="qf-t">&#964;&#8323;</text>
@@ -192,10 +193,14 @@
         <line x1="628" y1="185" x2="650" y2="185" stroke="#9AA0A6" stroke-width="1.5" marker-end="url(#qarr)"/>
         <g transform="translate(656,168)"><rect width="52" height="34" rx="4" fill="#F1F3F4" stroke="#E37400"/><path d="M1 22 Q8 18 14 22 T27 22 T40 22 T51 22 L51 33 L1 33 Z" fill="#8AB4F8"/><path d="M3 31 L15 15 L25 27 Z" fill="#81C995" opacity="0.85"/><rect x="1" y="11" width="50" height="3" fill="#EA4335" opacity="0.85"/></g>
         <text x="682" y="214" text-anchor="middle" class="qf-g">output</text>
-        <rect x="100" y="230" width="14" height="14" rx="3" fill="url(#errp)"/>
-        <text x="122" y="241" class="qf-l"><tspan font-weight="700" fill="#C5221F">Errors propagate.</tspan> A flawed frame is attended at every step, so its artifact carries over.</text>
-        <g transform="translate(107,261)"><circle r="7.5" fill="#F29900"/><g transform="scale(0.75)"><path d="M1.5 -6 L-3.5 1 L0 1 L-1.5 6 L3.5 -1 L0 -1 Z" fill="#fff"/></g></g>
-        <text x="122" y="265" class="qf-l"><tspan font-weight="700" fill="#B06000">Prompts interfere.</tspan> Frames from before the switch are still attended under the new prompt.</text>
+        <path d="M480 202 L480 206 L524 206 L524 202" fill="none" stroke="#7627BB" stroke-width="1.2"/>
+        <text x="502" y="220" text-anchor="middle" class="qf-l"><tspan font-weight="700" fill="#7627BB">useful early, harmful late</tspan></text>
+        <rect x="100" y="238" width="14" height="14" rx="3" fill="url(#errp)"/>
+        <text x="122" y="249" class="qf-l"><tspan font-weight="700" fill="#C5221F">Errors propagate.</tspan> A flawed frame keeps being attended, so its artifact carries over.</text>
+        <g transform="translate(107,269)"><circle r="7.5" fill="#F29900"/><g transform="scale(0.75)"><path d="M1.5 -6 L-3.5 1 L0 1 L-1.5 6 L3.5 -1 L0 -1 Z" fill="#fff"/></g></g>
+        <text x="122" y="273" class="qf-l"><tspan font-weight="700" fill="#B06000">Prompts interfere.</tspan> Frames from before the switch are still attended under the new prompt.</text>
+        <rect x="100" y="286" width="14" height="7" rx="2" fill="#AECBFA"/><rect x="100" y="293" width="14" height="7" rx="2" fill="url(#errp)"/>
+        <text x="122" y="297" class="qf-l"><tspan font-weight="700" fill="#7627BB">Useful early, harmful late.</tspan> The same frame can help at noisy steps but hurt at clean ones.</text>
       </svg>
       <figcaption>At every denoising step, the new chunk attends to the same cached frames, whether they hold errors or were generated before the prompt switch.
         The cache does not change with the noise level or after a prompt switch.</figcaption>
@@ -211,8 +216,8 @@
         <p>After a prompt switch, cached content from the previous prompt pulls the video back toward the old scene.</p>
       </div>
       <div class="why">
-        <div class="why-h">Utility depends on the step</div>
-        <p>Diffusion models set coarse layout early and refine details late, so a cached frame can help at one step and hurt at another.</p>
+        <div class="why-h">Useful early, harmful late</div>
+        <p>Diffusion models set coarse layout early and refine details late, so the same cached frame can help at noisy steps and hurt at clean ones.</p>
       </div>
     </div>
   </div>
@@ -222,40 +227,40 @@
 <section class="act alt">
   <div class="wrap">
     <span class="act-label" id="step-problem">②&nbsp; THE PROBLEM</span>
-    <h2 class="act-title">Fixed rules cannot adapt, and one video reward cannot tell which drop helped</h2>
-    <p class="act-sub">Existing caches never ask whether hiding an entry would improve the video. Learning that with RL runs into credit assignment.</p>
-
+    <h2 class="act-title" style="margin-bottom:1.6rem">Fixed rules cannot adapt, and one video reward cannot tell which drop helped</h2>
     <div class="cmp-grid">
-      <div class="cmp bad">
+      <div class="cmp">
         <div class="cmp-h">Rule-based caches</div>
         <p class="cmp-e">attention sinks, sliding windows, memory tokens</p>
-        <dl>
-          <dt>Mechanism</dt><dd>Keep a predefined set of frames, identical for every prompt and denoising step.</dd>
-          <dt>Issue</dt><dd>Restricts scene dynamics, introduces artifacts, and propagates errors under prompt changes.</dd>
-        </dl>
+        <p class="cmp-i">Same frames for every prompt and every denoising step.</p>
       </div>
-      <div class="cmp bad">
+      <div class="cmp">
         <div class="cmp-h">Learned compression</div>
         <p class="cmp-e">compress or preserve the full history</p>
-        <dl>
-          <dt>Mechanism</dt><dd>Use the full cache as the reference and try to retain as much of it as possible.</dd>
-          <dt>Issue</dt><dd>Never evaluates whether <em>excluding</em> an entry would make the video better.</dd>
-        </dl>
+        <p class="cmp-i">Keeps as much history as possible, never asks what to hide.</p>
       </div>
-      <div class="cmp bad">
+      <div class="cmp">
         <div class="cmp-h">One-shot RL over masks</div>
         <p class="cmp-e">GRPO / PPO with the whole mask as one action</p>
-        <dl>
-          <dt>Mechanism</dt><dd>Sample a mask $m \in \{0,1\}^{D\times N}$ at once and score the video.</dd>
-          <dt>Issue</dt><dd>Every drop receives the same advantage, and drops are chosen independently although their effects interact.</dd>
-        </dl>
+        <p class="cmp-i">One reward for the whole mask, so every drop shares the same credit.</p>
       </div>
     </div>
 
-    <div class="card prose">
-      <p>With a factorized one-shot policy, the policy gradient gives every masked entry the same video-level advantage,</p>
-      <p class="eq">$$\nabla_\theta \mathcal{L}_{\mathrm{PPO}}=\hat{A}(m) \sum_{(d,i)} \nabla_\theta \log \pi_\theta(m_{d,i} \mid s).$$</p>
-      <p class="punch">In practice the policy <strong>collapses onto a nearly fixed mask</strong> that overfits to the training generator. Policy Forcing gives each drop its own credit instead.</p>
+    <div class="card grad">
+      <div class="grad-row">
+        <div class="grad-col bad">
+          <div class="grad-h">One-shot RL</div>
+          <div class="eq">$$\nabla_\theta \mathcal{L}_{\mathrm{PPO}} = {\color[RGB]{197,34,31}\hat{A}(m)} \sum_{(d,i)} \nabla_\theta \log \pi_\theta(m_{d,i} \mid s)$$</div>
+          <p class="grad-n">one advantage, shared by every drop</p>
+        </div>
+        <div class="grad-arrow" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M2 12H34M26 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="grad-col good">
+          <div class="grad-h">Policy Forcing</div>
+          <div class="eq">$$-\nabla_\theta \mathcal{L}_{\pi} \propto \sum_{k} \sum_{g} {\color[RGB]{26,115,232}\hat{A}_k^{(g)}}\, \nabla_\theta \log \pi_\theta\big(a_k^{(g)} \mid s_k\big)$$</div>
+          <p class="grad-n">each drop gets its own advantage, inside the sum</p>
+        </div>
+      </div>
+      <p class="punch">Without per-drop credit, the policy collapses onto a nearly fixed mask.</p>
     </div>
   </div>
 </section>

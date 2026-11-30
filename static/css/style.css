@@ -298,3 +298,21 @@ td u { text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .qf-l { font-family: var(--sans); font-size: 12.5px; fill: var(--ink-2); }
 .qf-bang { font-family: var(--sans); font-size: 11px; font-weight: 700; fill: #fff; }
 .qf-ev { font-family: var(--sans); font-size: 12px; font-weight: 700; fill: #B06000; }
+
+/* Problem: short cards + gradient comparison */
+.cmp-i { margin: 0.5rem 0 0; font-size: 0.95rem; color: var(--ink-2); }
+.grad { margin-top: 1.2rem; }
+.grad-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.8rem; align-items: center; }
+.grad-col { border-radius: 10px; padding: 0.7rem 0.9rem; min-width: 0; }
+.grad-col.bad { background: #FCE8E6; }
+.grad-col.good { background: #E8F0FE; }
+.grad-h { font-family: var(--sans); font-weight: 700; font-size: 0.95rem; text-align: center; }
+.grad-col.bad .grad-h { color: var(--red); }
+.grad-col.good .grad-h { color: var(--blue-d); }
+.grad-col .eq { margin: 0.3rem 0; font-size: 0.92rem; }
+.grad-n { margin: 0; text-align: center; font-size: 0.88rem; font-style: italic; color: var(--ink-2); }
+.grad-arrow { color: var(--muted); width: 40px; }
+@media (max-width: 760px) {
+  .grad-row { grid-template-columns: 1fr; }
+  .grad-arrow { margin: 0 auto; transform: rotate(90deg); }
+}
