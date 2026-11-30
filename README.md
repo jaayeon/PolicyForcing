@@ -1,4 +1,4 @@
-# Policy Forcing: Learning KV Cache Masking Policy for AR Video Generation
+### Policy Forcing: Learning KV Cache Masking Policy for AR Video Generation
 
 **[Project Page](https://jaayeon.github.io/PolicyForcing/)** | Paper (coming soon)
 
