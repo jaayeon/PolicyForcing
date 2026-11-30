@@ -10,7 +10,7 @@
   <meta property="og:image" content="static/images/teaser.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,400i,700|Castoro:400i&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/style.css?v=4">
+  <link rel="stylesheet" href="static/css/style.css?v=6">
   <script>
     window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };
   </script>
@@ -273,21 +273,13 @@
     </h2>
     <p class="act-sub">A lightweight actor runs before each chunk. The generator stays frozen, and no reward model is needed at inference.</p>
 
-    <figure class="card mdp" id="mdp">
-      <div class="mdp-top">
-        <div class="mdp-tabs"><button type="button" data-phase="1">1 &middot; Sequential masking</button><button type="button" data-phase="2">2 &middot; Counterfactual group</button></div>
-        <div class="mdp-ctrl">
-          <button type="button" data-act="prev" aria-label="Previous step"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M8 2 4 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <button type="button" data-act="play" aria-label="Pause"></button>
-          <button type="button" data-act="next" aria-label="Next step"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        </div>
+    <figure class="card fig mf" id="mdp">
+      <div class="mf-stage"></div>
+      <div class="mdp-ctrl">
+        <button type="button" data-act="prev" aria-label="Previous step"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M8 2 4 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" data-act="play" aria-label="Pause"></button>
+        <button type="button" data-act="next" aria-label="Next step"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
-      <div class="mdp-stage"></div>
-      <figcaption class="mdp-cap"></figcaption>
-    </figure>
-
-    <figure class="card fig">
-      <img src="static/images/method_overview.png" alt="Overview of the cache masking policy and its training" loading="lazy">
     </figure>
 
     <div class="steps3">
@@ -457,6 +449,7 @@
 
 <script src="static/js/samples.js"></script>
 <script src="static/js/main.js?v=2"></script>
-<script src="static/js/mdp.js?v=1"></script>
+<script src="static/js/mdp_regions.js?v=2"></script>
+<script src="static/js/mdp.js?v=4"></script>
 </body>
 </html>
