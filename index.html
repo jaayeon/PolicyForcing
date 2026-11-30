@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Policy Forcing</title>
+  <meta name="description" content="Policy Forcing learns a lightweight policy that masks the KV cache of a frozen autoregressive video diffusion model at each denoising step.">
+  <meta property="og:title" content="Policy Forcing: Learning KV Cache Masking Policy for AR Video Generation">
+  <meta property="og:description" content="A learned, denoising-step-wise KV cache masking policy for frozen AR video diffusion models. Better long videos and multi-prompt generation, transferring across generators without retraining.">
+  <meta property="og:image" content="static/images/teaser.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,400i,700|Castoro:400i&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+  <script>
+    window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+
+<!-- Sticky story rail (desktop only) -->
+<nav class="story-rail" aria-label="Sections">
+  <a href="#step-question" data-label="The question">①</a>
+  <a href="#step-problem" data-label="The problem">②</a>
+  <a href="#step-method" data-label="Policy Forcing">③</a>
+  <a href="#step-results" data-label="Results">④</a>
+  <a href="#BibTeX" data-label="Citation">⑤</a>
+</nav>
+
+<!-- ===================================================== HERO -->
+<header class="hero">
+  <div class="wrap">
+    <h1 class="hero-title"><span class="title-method">Policy Forcing</span>: Learning KV Cache Masking Policy for AR&nbsp;Video&nbsp;Generation</h1>
+
+    <div class="authors">
+      <span class="author"><a href="#">Jaa-Yeon Lee</a><sup>1</sup>,</span>
+      <span class="author"><a href="#">Jong Chul Ye</a><sup>1,&dagger;</sup></span>
+    </div>
+    <p class="affils"><sup>1</sup>Kim Jaechul Graduate School of AI, KAIST<span class="sep">·</span><sup>&dagger;</sup>Corresponding author</p>
+
+    <div class="links">
+      <!-- TODO: replace '#' with the real URLs once available -->
+      <a class="btn" href="#" aria-disabled="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span>Paper</span></a>
+      <a class="btn" href="#" aria-disabled="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 12 4l8 16M7.5 13h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>arXiv</span></a>
+      <a class="btn" href="#" aria-disabled="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        <span>Code (soon)</span></a>
+      <a class="btn" href="#BibTeX">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 11V6h6v6l-3 6H4l2.5-7zM14 11V6h6v6l-3 6h-3l2.5-7z"/></svg>
+        <span>BibTeX</span></a>
+    </div>
+  </div>
+
+  <!-- Teaser comparison video -->
+  <div class="wrap wide">
+    <figure class="teaser-video">
+      <div class="col-heads"><span>Baseline</span><span>+ MemRoPE</span><span class="ours">+ Ours</span></div>
+      <video src="static/videos/sf_moviegen_032.mp4" poster="static/videos/sf_moviegen_032.jpg" autoplay muted loop playsinline preload="auto"></video>
+      <figcaption>
+        <b>Self Forcing</b>, 60&nbsp;s, played at 2&times;. <i>&ldquo;&hellip;golden retriever puppies popping their heads out of the snowy ground&hellip;&rdquo;</i>
+        Baseline is the generator without MemRoPE, and <b class="ours">+ Ours</b> adds our cache masking policy on top of the MemRoPE cache.
+      </figcaption>
+    </figure>
+  </div>
+</header>
+
+<!-- ===================================================== TL;DR -->
+<section class="tldr">
+  <div class="wrap">
+    <div class="center"><span class="tldr-badge">TL;DR</span></div>
+    <h2 class="tldr-title">
+      Learn <span class="em-from">which cached frames</span> a frozen AR video generator should
+      <span class="em-to">hide at each denoising step</span>.
+    </h2>
+    <p class="tldr-sub">
+      A <strong>lightweight policy</strong> masks the KV cache before every chunk, separately for each denoising step,
+      while the generator stays <strong>frozen</strong>. We train it with RL by building the mask one drop at a time and
+      crediting each drop with a <strong>counterfactual comparison</strong> under the same cache and noise.
+    </p>
+
+    <p class="eyebrow">What changes</p>
+    <figure class="card fig">
+      <img src="static/images/teaser.jpg" alt="Rule-based cache versus our learned policy, with long video and multi-prompt examples" loading="lazy">
+      <figcaption>
+        (Left) Unlike rule-based caches, our policy $\pi_\theta$ adaptively masks cache entries at each denoising step.
+        (Right) Combined with a rule-based cache (MemRoPE), it improves long video quality and prompt adherence in multi-prompt generation.
+      </figcaption>
+    </figure>
+
+    <p class="eyebrow">The impact</p>
+    <div class="stats">
+      <div class="stat">
+        <p class="stat-k">Long video &middot; Self Forcing</p>
+        <p class="stat-n">Best <span class="unit">consistency &amp; imaging</span></p>
+        <p class="stat-d">among training-free caches, while adding motion over MemRoPE</p>
+      </div>
+      <div class="stat">
+        <p class="stat-k">Transfer</p>
+        <p class="stat-n">4 <span class="unit">generators</span></p>
+        <p class="stat-d">CausVid, Causal Forcing, RAVEN, RAVEN<sup>*</sup>, without retraining</p>
+      </div>
+      <div class="stat">
+        <p class="stat-k">Multi-prompt</p>
+        <p class="stat-n">5 / 5 <span class="unit">best ViCLIP</span></p>
+        <p class="stat-d">best post-switch text alignment on every generator</p>
+      </div>
+      <div class="stat">
+        <p class="stat-k">Flicker &middot; Self Forcing</p>
+        <p class="stat-n">0.56 <span class="unit">per video</span></p>
+        <p class="stat-d">vs. 3.6&ndash;5.2 for other caches that add motion</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== ① QUESTION -->
+<section class="act">
+  <div class="wrap">
+    <span class="act-label" id="step-question">①&nbsp; THE QUESTION</span>
+    <h2 class="act-title"><span class="q">Q:</span> Which cached frames should each denoising step see?</h2>
+    <p class="act-sub">An AR video diffusion model conditions every new chunk on a KV cache of past frames, and every denoising step sees the same cache.</p>
+
+    <div class="card prose">
+      <p>
+        An autoregressive (AR) video diffusion model generates a video chunk by chunk. Each chunk $x^t$ is produced by a few-step denoiser $G$
+        at decreasing noise levels $\tau_1 > \dots > \tau_D$, conditioned on the prompt $y$ and a KV cache $\mathcal{C}^t$ of previously generated frames.
+        Queries of the current chunk attend to its own keys and values and to those in the cache,
+      </p>
+      <p class="eq">$$\mathrm{Attn}\big(Q,\, [K_{\mathcal{C}}; K],\, [V_{\mathcal{C}}; V]\big).$$</p>
+      <p>
+        The cache $\mathcal{C}^t$ stays fixed throughout denoising, so <strong>every cached entry is available at every noise level</strong>.
+        We use the bounded MemRoPE cache with $N=9$ frames (3 sink, 2 memory, 4 recent).
+      </p>
+    </div>
+
+    <div class="why-grid">
+      <div class="why">
+        <div class="why-h">Errors propagate</div>
+        <p>Errors in generated frames flow back through the cache and accumulate over a minute-long rollout.</p>
+      </div>
+      <div class="why">
+        <div class="why-h">Prompts interfere</div>
+        <p>After a prompt switch, cached content from the previous prompt pulls the video back toward the old scene.</p>
+      </div>
+      <div class="why">
+        <div class="why-h">Utility depends on the step</div>
+        <p>Diffusion models set coarse layout early and refine details late, so a cached frame can help at one step and hurt at another.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== ② PROBLEM -->
+<section class="act alt">
+  <div class="wrap">
+    <span class="act-label" id="step-problem">②&nbsp; THE PROBLEM</span>
+    <h2 class="act-title">Fixed rules cannot adapt, and one video reward cannot tell which drop helped</h2>
+    <p class="act-sub">Existing caches never ask whether hiding an entry would improve the video. Learning that with RL runs into credit assignment.</p>
+
+    <div class="cmp-grid">
+      <div class="cmp bad">
+        <div class="cmp-h">Rule-based caches</div>
+        <p class="cmp-e">attention sinks, sliding windows, memory tokens</p>
+        <dl>
+          <dt>Mechanism</dt><dd>Keep a predefined set of frames, identical for every prompt and denoising step.</dd>
+          <dt>Issue</dt><dd>Restricts scene dynamics, introduces artifacts, and propagates errors under prompt changes.</dd>
+        </dl>
+      </div>
+      <div class="cmp bad">
+        <div class="cmp-h">Learned compression</div>
+        <p class="cmp-e">compress or preserve the full history</p>
+        <dl>
+          <dt>Mechanism</dt><dd>Use the full cache as the reference and try to retain as much of it as possible.</dd>
+          <dt>Issue</dt><dd>Never evaluates whether <em>excluding</em> an entry would make the video better.</dd>
+        </dl>
+      </div>
+      <div class="cmp bad">
+        <div class="cmp-h">One-shot RL over masks</div>
+        <p class="cmp-e">GRPO / PPO with the whole mask as one action</p>
+        <dl>
+          <dt>Mechanism</dt><dd>Sample a mask $m \in \{0,1\}^{D\times N}$ at once and score the video.</dd>
+          <dt>Issue</dt><dd>Every drop receives the same advantage, and drops are chosen independently although their effects interact.</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card prose">
+      <p>With a factorized one-shot policy, the policy gradient gives every masked entry the same video-level advantage,</p>
+      <p class="eq">$$\nabla_\theta \mathcal{L}_{\mathrm{PPO}}=\hat{A}(m) \sum_{(d,i)} \nabla_\theta \log \pi_\theta(m_{d,i} \mid s).$$</p>
+      <p class="punch">In practice the policy <strong>collapses onto a nearly fixed mask</strong> that overfits to the training generator. Policy Forcing gives each drop its own credit instead.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== ③ METHOD -->
+<section class="act">
+  <div class="wrap">
+    <span class="act-label" id="step-method">③&nbsp; POLICY FORCING</span>
+    <h2 class="act-title">
+      Mask the cache <span class="c-blue">one drop at a time</span>.<br>
+      Credit each drop <span class="c-green">counterfactually</span>.
+    </h2>
+    <p class="act-sub">A lightweight actor runs before each chunk. The generator stays frozen, and no reward model is needed at inference.</p>
+
+    <figure class="card fig">
+      <img src="static/images/method_overview.png" alt="Overview of the cache masking policy and its training" loading="lazy">
+      <figcaption>
+        (a) Before each chunk $t$ is generated, the policy $\pi_\theta$ builds the mask $m^t$ over the KV cache by dropping one entry at a time until <span class="stop">STOP</span>.
+        (b) During training, the policy samples a counterfactual group of actions at a state $s_k$. Each sampled drop is scored by the reward model,
+        and its reward and the value $V_\phi$ of the next state form the advantage, which updates $\pi_\theta$ by PPO and $V_\phi$ by TD learning.
+      </figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-n">1</div>
+        <div class="step-b">
+          <div class="step-h">Sequential masking MDP</div>
+          <p>Starting from the full cache $m_0=\mathbf{0}$, each action drops one cache frame $i$ at one denoising step $d$, or ends the episode with <span class="stop">STOP</span>.
+            The reward of an action is the gain it causes,</p>
+          <p class="eq">$$r_k = R(m_{k+1}) - R(m_k), \qquad r_k = 0 \text{ for STOP}.$$</p>
+          <p>With $\gamma=1$ the rewards telescope to $R(m_T)-R(\mathbf{0})$, so the MDP attains the same optimum as choosing the whole mask at once.
+            The decomposition changes <em>how credit is assigned</em>, not the optimal mask.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div class="step-b">
+          <div class="step-h">Counterfactual groups</div>
+          <p>At each state the policy samples $M$ candidate actions. Each candidate regenerates the chunk from the <strong>same KV cache and the same noise</strong>,
+            so it differs from the current mask by a single drop. A learned value $\bar V$ bootstraps the rest of the episode,</p>
+          <p class="eq">$$Q_k^{(g)} = r_k^{(g)} + \bar{V}\big(s_{k+1}^{(g)}\big), \qquad A_k^{(g)} = Q_k^{(g)} - b_k,$$</p>
+          <p>where the baseline $b_k$ is the expected Q-value of the group, with the STOP branch weighted by its probability.
+            $\pi_\theta$ is updated with PPO, and $V_\phi$ with TD learning on $b_k$ and $\lambda$-returns.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <div class="step-b">
+          <div class="step-h">Greedy, composable inference</div>
+          <p>At inference only the actor runs. It greedily drops entries until STOP, and the final mask hides cache frames per denoising step,</p>
+          <p class="eq">$$\mathcal{C}^t_d = \big\{(K_i, V_i) \in \mathcal{C}^t \mid [m^t]_{d,i} = 0\big\}.$$</p>
+          <p>The cache and hidden features are already computed by the generator, so each decision costs one pass of the lightweight actor.
+            Policies trained for different tasks are <strong>composed by summing their logits</strong>, $z_a = z_a^{(1)} + z_a^{(2)}$.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="note">
+      <b>Setup.</b> All policies are trained only on Self Forcing (Wan2.1-T2V-1.3B) with the MemRoPE cache.
+      The reward combines the visual quality, motion quality, and text alignment heads of VideoAlign with a temporal term that penalizes flicker at chunk boundaries.
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== ④ RESULTS -->
+<section class="act alt">
+  <div class="wrap">
+    <span class="act-label" id="step-results">④&nbsp; RESULTS</span>
+    <h2 class="act-title">Longer, steadier videos and cleaner prompt switches, on five generators</h2>
+    <p class="act-sub">All videos last 60&nbsp;s and share the initial noise across methods. Videos are played at 2&times;. Use the 1&times; button for real-time playback.</p>
+  </div>
+
+  <!-- 4.1 Long video -->
+  <div class="wrap wide">
+    <h3 class="res-h"><span class="res-n">4.1</span>Long video generation</h3>
+    <p class="res-sub">Self Forcing, 128 MovieGenBench prompts. Baseline is the generator without MemRoPE.</p>
+    <div class="player" data-groups="long"></div>
+  </div>
+  <div class="wrap">
+    <p class="takeaway">Our policy is the only method that adds motion over MemRoPE without giving up consistency. Since it only hides parts of the MemRoPE cache, the gain comes from masking alone.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>Long video generation on 128 MovieGenBench prompts (60&nbsp;s), all on Self Forcing. <b>Bold</b> best, <u>underline</u> second best.</caption>
+        <thead><tr><th>Method</th><th>Subj.</th><th>Bkg.</th><th>Mot.</th><th>Dyn.</th><th>Aes.</th><th>Img.</th><th>Flick.&darr;</th><th>Spike&darr;</th></tr></thead>
+        <tbody>
+          <tr><td>Self Forcing</td><td>96.51</td><td><u>96.09</u></td><td><u>98.21</u></td><td>38.62</td><td>55.40</td><td>66.23</td><td>1.93</td><td>3.93</td></tr>
+          <tr class="sep"><td>Infinity-RoPE</td><td>96.28</td><td>95.76</td><td>98.07</td><td>58.15</td><td>57.96</td><td>66.95</td><td>5.16</td><td>7.16</td></tr>
+          <tr><td>Deep Forcing</td><td>96.37</td><td>95.92</td><td>98.01</td><td><u>67.76</u></td><td><u>58.18</u></td><td>67.99</td><td>3.61</td><td>3.09</td></tr>
+          <tr><td>Relax Forcing</td><td>96.41</td><td>95.77</td><td>97.67</td><td><b>72.19</b></td><td><b>58.48</b></td><td><u>68.60</u></td><td>5.05</td><td>1.27</td></tr>
+          <tr><td>MemRoPE</td><td><u>96.76</u></td><td>96.06</td><td>98.11</td><td>56.54</td><td>57.24</td><td>68.54</td><td><b>0.15</b></td><td><b>0.91</b></td></tr>
+          <tr class="ours-row"><td>&ensp;+ Ours</td><td><b>96.86</b></td><td><b>96.10</b></td><td><b>98.25</b></td><td>59.27</td><td>57.57</td><td><b>69.28</b></td><td><u>0.56</u></td><td><u>1.08</u></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 4.2 Transfer -->
+  <div class="wrap wide">
+    <h3 class="res-h"><span class="res-n">4.2</span>Transfer to other generators</h3>
+    <p class="res-sub">The long-video policy trained on Self Forcing is applied without retraining. &ldquo;+ MemRoPE&rdquo; replaces the original sliding-window cache.</p>
+    <div class="player" data-groups="long_tr"></div>
+  </div>
+  <div class="wrap">
+    <p class="takeaway">On every generator, the policy attains the best subject consistency, motion smoothness, and imaging quality, and raises aesthetic quality over the MemRoPE cache.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>Transfer to other generators on long video generation, without retraining. RAVEN<sup>*</sup> is RAVEN after CM-GRPO fine-tuning.</caption>
+        <thead><tr><th>Method</th><th>Subj.</th><th>Bkg.</th><th>Mot.</th><th>Dyn.</th><th>Aes.</th><th>Img.</th><th>Flick.&darr;</th><th>Spike&darr;</th></tr></thead>
+        <tbody>
+          <tr><td>CausVid</td><td>95.61</td><td>96.02</td><td>96.73</td><td>45.26</td><td>50.14</td><td>57.78</td><td>4.18</td><td><b>4.51</b></td></tr>
+          <tr><td>&ensp;+ MemRoPE</td><td><u>96.79</u></td><td><u>96.36</u></td><td><u>97.29</u></td><td><b>63.57</b></td><td><u>54.72</u></td><td><u>64.02</u></td><td><b>1.82</b></td><td><u>5.26</u></td></tr>
+          <tr class="ours-row"><td>&ensp;+ Ours</td><td><b>97.04</b></td><td><b>96.40</b></td><td><b>97.40</b></td><td><b>63.57</b></td><td><b>56.10</b></td><td><b>65.67</b></td><td><u>2.30</u></td><td>5.88</td></tr>
+          <tr class="sep"><td>Causal Forcing</td><td><u>95.23</u></td><td><b>95.22</b></td><td><u>96.59</u></td><td>81.41</td><td><b>57.80</b></td><td>67.97</td><td>4.09</td><td>4.91</td></tr>
+          <tr><td>&ensp;+ MemRoPE</td><td>95.08</td><td>95.03</td><td>96.56</td><td><b>91.02</b></td><td>56.48</td><td><u>68.76</u></td><td><b>0.26</b></td><td><b>1.89</b></td></tr>
+          <tr class="ours-row"><td>&ensp;+ Ours</td><td><b>95.44</b></td><td><u>95.18</u></td><td><b>96.79</b></td><td><u>89.43</u></td><td><u>57.75</u></td><td><b>69.40</b></td><td><u>3.03</u></td><td><u>2.45</u></td></tr>
+          <tr class="sep"><td>RAVEN</td><td>95.93</td><td>95.44</td><td>98.37</td><td>71.22</td><td><u>57.16</u></td><td>63.39</td><td>6.10</td><td>9.41</td></tr>
+          <tr><td>&ensp;+ MemRoPE</td><td><u>96.25</u></td><td><u>95.59</u></td><td><u>98.38</u></td><td><u>85.57</u></td><td>56.99</td><td><u>65.11</u></td><td><b>0.35</b></td><td><u>2.93</u></td></tr>
+          <tr class="ours-row"><td>&ensp;+ Ours</td><td><b>96.31</b></td><td><b>95.61</b></td><td><b>98.43</b></td><td><b>85.60</b></td><td><b>57.54</b></td><td><b>65.13</b></td><td><u>1.80</u></td><td><b>2.73</b></td></tr>
+          <tr class="sep"><td>RAVEN<sup>*</sup></td><td>95.54</td><td>95.18</td><td><u>98.21</u></td><td>75.96</td><td><b>56.86</b></td><td>63.87</td><td>8.81</td><td>9.34</td></tr>
+          <tr><td>&ensp;+ MemRoPE</td><td><u>95.75</u></td><td><u>95.24</u></td><td>98.12</td><td><b>90.99</b></td><td>55.59</td><td><u>65.58</u></td><td><b>0.23</b></td><td><b>2.73</b></td></tr>
+          <tr class="ours-row"><td>&ensp;+ Ours</td><td><b>95.95</b></td><td><b>95.33</b></td><td><b>98.22</b></td><td><u>88.20</u></td><td><u>56.61</u></td><td><b>65.95</b></td><td><u>2.14</u></td><td><u>3.48</u></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 4.3 Multi-prompt -->
+  <div class="wrap wide">
+    <h3 class="res-h"><span class="res-n">4.3</span>Multi-prompt generation</h3>
+    <p class="res-sub">Six prompts per video, switching every 10&nbsp;s. All methods recache the most recent frames at each switch. The long-video and multi-prompt policies are composed by summing logits for two chunks after each switch.</p>
+    <div class="player" data-groups="multi,multi_tr"></div>
+  </div>
+  <div class="wrap">
+    <p class="takeaway">Composing the two policies gives the best post-switch text alignment on all five generators, and aesthetic and imaging quality are also the best on all five. After a switch the policy hides the memory frames that still hold the previous prompt.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>Multi-prompt generation on 100 six-prompt MemFlow sequences. ViCLIP is the text alignment over the five segments after a switch.</caption>
+        <thead><tr><th>Method</th><th>ViCLIP</th><th>Subj.</th><th>Bkg.</th><th>Mot.</th><th>Dyn.</th><th>Aes.</th><th>Img.</th><th>Flick.&darr;</th><th>Spike&darr;</th></tr></thead>
+        <tbody>
+          <tr><td>Self Forcing</td><td><u>23.96</u></td><td>97.09</td><td>96.07</td><td>98.70</td><td><b>44.93</b></td><td><u>60.51</u></td><td>71.78</td><td>5.54</td><td>8.77</td></tr>
+          <tr><td>&ensp;+ MemRoPE</td><td>23.68</td><td><u>97.41</u></td><td><u>96.31</u></td><td><u>98.94</u></td><td>43.40</td><td>60.02</td><td><u>73.60</u></td><td><b>0.04</b></td><td><b>0.55</b></td></tr>
+          <tr class="ours-row"><td>&ensp;+ Ours</td><td><b>24.19</b></td><td><b>97.46</b></td><td><b>96.32</b></td><td><b>98.95</b></td><td><u>44.00</u></td><td><b>60.52</b></td><td><b>73.82</b></td><td><u>0.34</u></td><td><u>0.64</u></td></tr>
+          <tr class="sep"><td>CausVid</td><td>18.00</td><td>96.63</td><td>96.30</td><td>98.19</td><td>26.97</td><td>53.13</td><td>63.31</td><td>3.91</td><td>3.78</td></tr>
+          <tr><td>&ensp;+ MemRoPE</td><td><u>20.81</u></td><td><b>97.53</b></td><td><b>96.61</b></td><td><b>98.33</b></td><td><u>43.67</u></td><td><u>58.39</u></td><td><u>71.03</u></td><td><b>0.88</b></td><td><b>2.43</b></td></tr>
+          <tr class="ours-row"><td>&ensp;+ Ours</td><td><b>22.00</b></td><td><u>97.41</u></td><td><u>96.50</u></td><td><b>98.33</b></td><td><b>47.03</b></td><td><b>59.05</b></td><td><b>71.58</b></td><td><u>1.12</u></td><td><u>2.92</u></td></tr>
+          <tr class="sep"><td>Causal Forcing</td><td><u>24.69</u></td><td>95.08</td><td>94.79</td><td><u>97.71</u></td><td>66.27</td><td><u>59.03</u></td><td>70.60</td><td>5.02</td><td>7.78</td></tr>
+          <tr><td>&ensp;+ MemRoPE</td><td>24.17</td><td><u>95.17</u></td><td><u>94.91</u></td><td>97.61</td><td><b>81.43</b></td><td>58.84</td><td><u>72.57</u></td><td><b>0.21</b></td><td><b>1.19</b></td></tr>
+          <tr class="ours-row"><td>&ensp;+ Ours</td><td><b>25.91</b></td><td><b>95.45</b></td><td><b>95.05</b></td><td><b>97.90</b></td><td><u>80.80</u></td><td><b>60.49</b></td><td><b>73.63</b></td><td><u>4.54</u></td><td><u>3.11</u></td></tr>
+          <tr class="sep"><td>RAVEN</td><td>25.27</td><td>94.99</td><td>94.82</td><td><u>98.68</u></td><td>62.30</td><td>57.67</td><td>63.29</td><td>6.87</td><td>12.89</td></tr>
+          <tr><td>&ensp;+ MemRoPE</td><td><u>25.38</u></td><td><u>95.26</u></td><td><u>94.95</u></td><td>98.65</td><td><b>86.60</b></td><td><u>58.56</u></td><td><u>67.25</u></td><td><b>0.27</b></td><td><b>3.00</b></td></tr>
+          <tr class="ours-row"><td>&ensp;+ Ours</td><td><b>26.20</b></td><td><b>95.41</b></td><td><b>95.02</b></td><td><b>98.69</b></td><td><u>84.00</u></td><td><b>59.66</b></td><td><b>67.71</b></td><td><u>3.05</u></td><td><u>4.56</u></td></tr>
+          <tr class="sep"><td>RAVEN<sup>*</sup></td><td><u>25.26</u></td><td><u>94.51</u></td><td>94.55</td><td><u>98.47</u></td><td>61.93</td><td><u>57.37</u></td><td>64.95</td><td>10.53</td><td>13.61</td></tr>
+          <tr><td>&ensp;+ MemRoPE</td><td>24.70</td><td><u>94.51</u></td><td><u>94.56</u></td><td>98.27</td><td><b>92.03</b></td><td>56.15</td><td><u>68.54</u></td><td><b>0.20</b></td><td><b>2.78</b></td></tr>
+          <tr class="ours-row"><td>&ensp;+ Ours</td><td><b>26.12</b></td><td><b>94.69</b></td><td><b>94.64</b></td><td><b>98.48</b></td><td><u>89.17</u></td><td><b>58.27</b></td><td><b>68.97</b></td><td><u>3.03</u></td><td><u>5.48</u></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 4.4 Analysis -->
+  <div class="wrap">
+    <h3 class="res-h"><span class="res-n">4.4</span>What the policy learns</h3>
+    <div class="two">
+      <figure class="card fig">
+        <img src="static/images/analysis_heatmap.png" alt="Drops per decision for low- and high-motion prompts" loading="lazy">
+        <figcaption><b>The mask follows the motion of the prompt.</b> For high-motion prompts the policy drops sink and memory frames at the early denoising steps,
+          which set coarse layout and motion. For low-motion prompts it keeps them and drops mainly recent frames.
+          $S_{1:3}$ sink, $M_\ell, M_s$ long- and short-term memory, $R_{1:4}$ recent frames.</figcaption>
+      </figure>
+      <figure class="card fig">
+        <img src="static/images/analysis_quality_switch.png" alt="Quality over time and drops around a prompt switch" loading="lazy">
+        <figcaption><b>Curbed error accumulation and switch-aware drops.</b> (Left) Our policy keeps motion and imaging quality steady over the minute,
+          whereas Self Forcing gradually freezes and MemRoPE loses both. (Right) Right after a prompt switch the composed policy drops about 3.6&times; as many entries.</figcaption>
+      </figure>
+    </div>
+    <p class="takeaway">High-motion prompts receive nearly twice as many drops, and across all prompts the dynamic degree correlates with the number of sink drops (Spearman $\rho = 0.66$, $p < 10^{-12}$).</p>
+
+    <h3 class="res-h"><span class="res-n">4.5</span>Why the sequential MDP matters</h3>
+    <figure class="card fig">
+      <img src="static/images/ablation_collapse.png" alt="Mask collapse without the sequential MDP" loading="lazy">
+      <figcaption>(Left) Drop rate of each (denoising step, cache frame) pair. (Right) Entropy of the mask during training. Open markers indicate that the policy drops nothing.</figcaption>
+    </figure>
+    <p class="takeaway">Without the sequential MDP, both GRPO and counterfactual GRPO collapse onto a nearly fixed mask. The mask entropy falls from <b>8.38</b> bits for ours to 4.62 for GRPO and 3.98 for counterfactual GRPO.
+      The fixed mask overfits to Self Forcing and does not transfer, whereas ours is the best of the three on every other generator.</p>
+  </div>
+</section>
+
+<!-- ===================================================== ⑤ CITATION -->
+<section class="act" id="BibTeX">
+  <div class="wrap">
+    <span class="act-label">⑤&nbsp; CITATION</span>
+    <h2 class="act-title">BibTeX</h2>
+    <div class="bib">
+      <button class="copy" type="button" data-target="bibtex">Copy</button>
+<pre id="bibtex"><code>@article{lee2026policyforcing,
+  title   = {Policy Forcing: Learning KV Cache Masking Policy for AR Video Generation},
+  author  = {Lee, Jaa-Yeon and Ye, Jong Chul},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap">
+    Page layout inspired by the <a href="https://gohyojun15.github.io/StitchVM/">StitchVM</a> and <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> project pages.
+  </div>
+</footer>
+
+<script src="static/js/samples.js"></script>
+<script src="static/js/main.js"></script>
+</body>
+</html>
