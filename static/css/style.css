@@ -358,3 +358,21 @@ td u { text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .step3 p { margin: 0; font-size: 0.93rem; color: var(--ink-2); }
 .step3 .eq { margin: 0.6rem 0; padding: 0.3rem 0; background: var(--bg-alt); border-radius: 8px; }
 .step3 .step3-n { margin-top: auto; font-size: 0.84rem; color: var(--muted); }
+
+/* Results: folded tables, findings */
+details.tbl { margin: 0.6rem 0 0.4rem; }
+details.tbl > summary {
+  display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; list-style: none;
+  font-family: var(--sans); font-size: 0.84rem; font-weight: 600; color: var(--ink-2);
+  background: #fff; border: 1px solid var(--line-2); border-radius: 999px; padding: 0.25rem 0.85rem;
+}
+details.tbl > summary::-webkit-details-marker { display: none; }
+details.tbl > summary::after { content: "\25B8"; font-size: 0.8em; transition: transform .2s; }
+details.tbl[open] > summary::after { transform: rotate(90deg); }
+details.tbl > summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+details.tbl[open] > .table-wrap { margin-top: 0.6rem; }
+.find { font-family: var(--sans); font-weight: 700; font-size: 1.1rem; color: var(--ink); margin: 0 0 0.15rem; }
+.find-sub { font-family: var(--sans); font-size: 0.86rem; color: var(--blue-d); margin: 0 0 0.6rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+.chip { font-family: var(--sans); font-size: 0.8rem; font-weight: 600; color: var(--blue-d); background: #E8F0FE; border-radius: 999px; padding: 0.18rem 0.65rem; }
+.chip-gray { color: var(--ink-2); background: #F1F3F4; }
