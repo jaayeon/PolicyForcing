@@ -290,8 +290,10 @@ td u { text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .footer { padding: 2rem 0 2.6rem; text-align: center; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); }
 
 /* Question figure (inline SVG) */
-.qfig svg { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; }
+.qfig svg { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto; }
 .qf-h { font-family: var(--sans); font-size: 14px; font-weight: 700; fill: var(--ink); }
 .qf-g { font-family: var(--sans); font-size: 12px; font-weight: 500; fill: var(--muted); }
 .qf-t { font-family: var(--sans); font-size: 12px; fill: var(--ink-2); }
-.qf-n { font-family: var(--sans); font-size: 12.5px; font-style: italic; fill: var(--blue-d); }
+.qf-p { font-family: var(--sans); font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; }
+.qf-l { font-family: var(--sans); font-size: 12.5px; fill: var(--ink-2); }
+.qf-bang { font-family: var(--sans); font-size: 11px; font-weight: 700; fill: #fff; }
