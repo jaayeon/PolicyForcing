@@ -319,7 +319,7 @@ td u { text-decoration-thickness: 1px; text-underline-offset: 2px; }
 
 /* Question cards: colors match the figure legend */
 .why-h { display: flex; align-items: center; gap: 0.45rem; }
-.why-ic { width: 16px; height: 16px; flex: 0 0 16px; }
+.why-ic { width: 14px; height: 14px; flex: 0 0 14px; }
 .why-err { border-top: 3px solid #EA4335; }
 .why-err .why-h { color: #C5221F; }
 .why-prm { border-top: 3px solid #F29900; }
