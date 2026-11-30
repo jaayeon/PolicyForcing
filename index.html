@@ -194,13 +194,13 @@
         <g transform="translate(656,168)"><rect width="52" height="34" rx="4" fill="#F1F3F4" stroke="#E37400"/><path d="M1 22 Q8 18 14 22 T27 22 T40 22 T51 22 L51 33 L1 33 Z" fill="#8AB4F8"/><path d="M3 31 L15 15 L25 27 Z" fill="#81C995" opacity="0.85"/><rect x="1" y="11" width="50" height="3" fill="#EA4335" opacity="0.85"/></g>
         <text x="682" y="214" text-anchor="middle" class="qf-g">output</text>
         <path d="M480 202 L480 206 L524 206 L524 202" fill="none" stroke="#7627BB" stroke-width="1.2"/>
-        <text x="502" y="220" text-anchor="middle" class="qf-l"><tspan font-weight="700" fill="#7627BB">useful early, harmful late</tspan></text>
+        <text x="502" y="220" text-anchor="middle" class="qf-l"><tspan font-weight="700" fill="#7627BB">harmful only at some steps</tspan></text>
         <rect x="100" y="238" width="14" height="14" rx="3" fill="url(#errp)"/>
         <text x="122" y="249" class="qf-l"><tspan font-weight="700" fill="#C5221F">Errors propagate.</tspan> A flawed frame keeps being attended, so its artifact carries over.</text>
         <g transform="translate(107,269)"><circle r="7.5" fill="#F29900"/><g transform="scale(0.75)"><path d="M1.5 -6 L-3.5 1 L0 1 L-1.5 6 L3.5 -1 L0 -1 Z" fill="#fff"/></g></g>
         <text x="122" y="273" class="qf-l"><tspan font-weight="700" fill="#B06000">Prompts interfere.</tspan> Frames from before the switch are still attended under the new prompt.</text>
         <rect x="100" y="286" width="14" height="7" rx="2" fill="#AECBFA"/><rect x="100" y="293" width="14" height="7" rx="2" fill="url(#errp)"/>
-        <text x="122" y="297" class="qf-l"><tspan font-weight="700" fill="#7627BB">Useful early, harmful late.</tspan> The same frame can help at noisy steps but hurt at clean ones.</text>
+        <text x="122" y="297" class="qf-l"><tspan font-weight="700" fill="#7627BB">Varies across steps.</tspan> The same frame can help at one denoising step and hurt at another.</text>
       </svg>
       <figcaption>At every denoising step, the new chunk attends to the same cached frames, whether they hold errors or were generated before the prompt switch.
         The cache does not change with the noise level or after a prompt switch.</figcaption>
@@ -216,8 +216,8 @@
         <p>After a prompt switch, cached content from the previous prompt pulls the video back toward the old scene.</p>
       </div>
       <div class="why">
-        <div class="why-h">Useful early, harmful late</div>
-        <p>Diffusion models set coarse layout early and refine details late, so the same cached frame can help at noisy steps and hurt at clean ones.</p>
+        <div class="why-h">Varies across steps</div>
+        <p>Each denoising step shapes a different aspect of the chunk, so the same cached frame can help at one step and hurt at another.</p>
       </div>
     </div>
   </div>
