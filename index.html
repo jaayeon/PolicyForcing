@@ -10,7 +10,7 @@
   <meta property="og:image" content="static/images/teaser.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,400i,700|Castoro:400i&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/style.css?v=7">
+  <link rel="stylesheet" href="static/css/style.css?v=8">
   <script>
     window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };
   </script>
@@ -411,15 +411,13 @@
     <div class="two">
       <figure class="card fig">
         <p class="find">Motion decides what gets dropped</p>
-        <p class="find-sub">High motion &rarr; sink &amp; memory frames &nbsp;&middot;&nbsp; Low motion &rarr; recent frames</p>
+        <div class="chips chips-top"><span class="chip">high motion &rarr; sink &amp; memory dropped</span><span class="chip">low motion &rarr; recent dropped</span><span class="chip">~2&times; drops for high motion</span><span class="chip">dynamic degree vs. sink drops &rho; = 0.66</span></div>
         <img src="static/images/analysis_heatmap.png" alt="Drops per decision for low- and high-motion prompts" loading="lazy">
-        <div class="chips"><span class="chip">~2&times; drops for high-motion prompts</span><span class="chip">dynamic degree vs. sink drops &rho; = 0.66</span></div>
       </figure>
       <figure class="card fig">
         <p class="find">Quality holds, and switches trigger drops</p>
-        <p class="find-sub">Left &rarr; steady over the whole minute &nbsp;&middot;&nbsp; Right &rarr; more drops after a prompt switch</p>
+        <div class="chips chips-top"><span class="chip">ours steady over the whole minute</span><span class="chip">Self Forcing freezes, MemRoPE degrades</span><span class="chip">3.6&times; drops right after a switch</span></div>
         <img src="static/images/analysis_quality_switch.png" alt="Quality over time and drops around a prompt switch" loading="lazy">
-        <div class="chips"><span class="chip">Self Forcing freezes, MemRoPE degrades</span><span class="chip">3.6&times; drops right after a switch</span></div>
       </figure>
     </div>
 
