@@ -288,3 +288,10 @@ td u { text-decoration-thickness: 1px; text-underline-offset: 2px; }
 @media (max-width: 640px) { .bib pre { white-space: pre-wrap; word-break: break-word; } }
 
 .footer { padding: 2rem 0 2.6rem; text-align: center; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); }
+
+/* Question figure (inline SVG) */
+.qfig svg { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; }
+.qf-h { font-family: var(--sans); font-size: 14px; font-weight: 700; fill: var(--ink); }
+.qf-g { font-family: var(--sans); font-size: 12px; font-weight: 500; fill: var(--muted); }
+.qf-t { font-family: var(--sans); font-size: 12px; fill: var(--ink-2); }
+.qf-n { font-family: var(--sans); font-size: 12.5px; font-style: italic; fill: var(--blue-d); }
