@@ -1,14 +1,22 @@
-### Policy Forcing: Learning KV Cache Masking Policy for AR Video Generation
+<h2 align="center">
+  <em>Policy Forcing: Learning KV Cache Masking Policy <br>
+    for AR Video Generation</em>
+</h2>
 
-**[Project Page](https://jaayeon.github.io/PolicyForcing/)** | Paper (coming soon)
+<p align="center">
+  <img src="https://img.shields.io/badge/arXiv-coming_soon-b31b1b.svg" alt="arXiv (coming soon)">
+  <a href="https://jaayeon.github.io/PolicyForcing/"><img src="https://img.shields.io/badge/Project_Page-Policy_Forcing-green" alt="Project Page"></a>
+</p>
 
-[Jaa-Yeon Lee](https://github.com/jaayeon), Jong Chul Ye<sup>&dagger;</sup>
-Kim Jaechul Graduate School of AI, KAIST
+<p align="center">
+  <img src="https://raw.githubusercontent.com/jaayeon/PolicyForcing/gh-pages/static/images/teaser.jpg" alt="Policy Forcing teaser">
+</p>
 
-![Policy Forcing teaser](https://raw.githubusercontent.com/jaayeon/PolicyForcing/gh-pages/static/images/teaser.jpg)
+***TL;DR:*** Policy Forcing learns a lightweight policy that masks the KV cache of a frozen autoregressive video diffusion model at each denoising step, improving minute-long and multi-prompt generation across generators without retraining.
 
-Policy Forcing learns a lightweight policy that masks the KV cache of a frozen autoregressive video diffusion model at each denoising step.
-It improves temporal consistency and visual quality in minute-long videos, transfers to other generators without retraining, and composes with a separate policy for multi-prompt generation.
+> [Jaa-Yeon Lee](https://scholar.google.com/citations?user=Lw7R3sMAAAAJ&hl=ko), [Jong Chul Ye†](https://bispl.weebly.com/professor.html)
+>
+> KAIST
 
 ## Code
 
