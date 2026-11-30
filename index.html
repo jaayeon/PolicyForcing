@@ -10,7 +10,7 @@
   <meta property="og:image" content="static/images/teaser.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,400i,700|Castoro:400i&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/style.css?v=3">
+  <link rel="stylesheet" href="static/css/style.css?v=4">
   <script>
     window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };
   </script>
@@ -288,45 +288,26 @@
 
     <figure class="card fig">
       <img src="static/images/method_overview.png" alt="Overview of the cache masking policy and its training" loading="lazy">
-      <figcaption>
-        (a) Before each chunk $t$ is generated, the policy $\pi_\theta$ builds the mask $m^t$ over the KV cache by dropping one entry at a time until <span class="stop">STOP</span>.
-        (b) During training, the policy samples a counterfactual group of actions at a state $s_k$. Each sampled drop is scored by the reward model,
-        and its reward and the value $V_\phi$ of the next state form the advantage, which updates $\pi_\theta$ by PPO and $V_\phi$ by TD learning.
-      </figcaption>
     </figure>
 
-    <div class="steps">
-      <div class="step">
-        <div class="step-n">1</div>
-        <div class="step-b">
-          <div class="step-h">Sequential masking MDP</div>
-          <p>Starting from the full cache $m_0=\mathbf{0}$, each action drops one cache frame $i$ at one denoising step $d$, or ends the episode with <span class="stop">STOP</span>.
-            The reward of an action is the gain it causes,</p>
-          <p class="eq">$$r_k = R(m_{k+1}) - R(m_k), \qquad r_k = 0 \text{ for STOP}.$$</p>
-          <p>With $\gamma=1$ the rewards telescope to $R(m_T)-R(\mathbf{0})$, so the MDP attains the same optimum as choosing the whole mask at once.
-            The decomposition changes <em>how credit is assigned</em>, not the optimal mask.</p>
-        </div>
+    <div class="steps3">
+      <div class="step3">
+        <div class="step3-h"><span class="step-n">1</span>Sequential masking MDP</div>
+        <p>Drop <b>one entry at a time</b>, or STOP. Each drop is rewarded by the change it causes.</p>
+        <div class="eq">$$r_k = R(m_{k+1}) - R(m_k)$$</div>
+        <p class="step3-n">Same optimal mask as choosing it all at once.</p>
       </div>
-      <div class="step">
-        <div class="step-n">2</div>
-        <div class="step-b">
-          <div class="step-h">Counterfactual groups</div>
-          <p>At each state the policy samples $M$ candidate actions. Each candidate regenerates the chunk from the <strong>same KV cache and the same noise</strong>,
-            so it differs from the current mask by a single drop. A learned value $\bar V$ bootstraps the rest of the episode,</p>
-          <p class="eq">$$Q_k^{(g)} = r_k^{(g)} + \bar{V}\big(s_{k+1}^{(g)}\big), \qquad A_k^{(g)} = Q_k^{(g)} - b_k,$$</p>
-          <p>where the baseline $b_k$ is the expected Q-value of the group, with the STOP branch weighted by its probability.
-            $\pi_\theta$ is updated with PPO, and $V_\phi$ with TD learning on $b_k$ and $\lambda$-returns.</p>
-        </div>
+      <div class="step3">
+        <div class="step3-h"><span class="step-n">2</span>Counterfactual groups</div>
+        <p>Candidate drops share the <b>same cache and noise</b>, and are compared with the group baseline.</p>
+        <div class="eq">$$A_k^{(g)} = Q_k^{(g)} - b_k$$</div>
+        <p class="step3-n">PPO for $\pi_\theta$, TD learning for $V_\phi$.</p>
       </div>
-      <div class="step">
-        <div class="step-n">3</div>
-        <div class="step-b">
-          <div class="step-h">Greedy, composable inference</div>
-          <p>At inference only the actor runs. It greedily drops entries until STOP, and the final mask hides cache frames per denoising step,</p>
-          <p class="eq">$$\mathcal{C}^t_d = \big\{(K_i, V_i) \in \mathcal{C}^t \mid [m^t]_{d,i} = 0\big\}.$$</p>
-          <p>The cache and hidden features are already computed by the generator, so each decision costs one pass of the lightweight actor.
-            Policies trained for different tasks are <strong>composed by summing their logits</strong>, $z_a = z_a^{(1)} + z_a^{(2)}$.</p>
-        </div>
+      <div class="step3">
+        <div class="step3-h"><span class="step-n">3</span>Composable inference</div>
+        <p>Only the actor runs, greedily until STOP. Task policies <b>combine by adding logits</b>.</p>
+        <div class="eq">$$z_a = z_a^{(1)} + z_a^{(2)}$$</div>
+        <p class="step3-n">No reward or value model at inference.</p>
       </div>
     </div>
 
