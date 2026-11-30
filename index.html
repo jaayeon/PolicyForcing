@@ -268,8 +268,8 @@
   <!-- 4.1 Long video -->
   <div class="wrap wide">
     <h3 class="res-h"><span class="res-n">4.1</span>Long video generation</h3>
-    <p class="res-sub">Self Forcing, 128 MovieGenBench prompts. Baseline is the generator without MemRoPE.</p>
-    <div class="player" data-groups="long"></div>
+    <p class="res-sub">128 MovieGenBench prompts. The policy is trained only on Self Forcing and applied to CausVid, Causal Forcing, and RAVEN without retraining. Baseline is the generator without MemRoPE.</p>
+    <div class="player" data-groups="long,long_tr"></div>
   </div>
   <div class="wrap">
     <p class="takeaway">Our policy is the only method that adds motion over MemRoPE without giving up consistency. Since it only hides parts of the MemRoPE cache, the gain comes from masking alone.</p>
@@ -287,16 +287,7 @@
         </tbody>
       </table>
     </div>
-  </div>
-
-  <!-- 4.2 Transfer -->
-  <div class="wrap wide">
-    <h3 class="res-h"><span class="res-n">4.2</span>Transfer to other generators</h3>
-    <p class="res-sub">The long-video policy trained on Self Forcing is applied without retraining. &ldquo;+ MemRoPE&rdquo; replaces the original sliding-window cache.</p>
-    <div class="player" data-groups="long_tr"></div>
-  </div>
-  <div class="wrap">
-    <p class="takeaway">On every generator, the policy attains the best subject consistency, motion smoothness, and imaging quality, and raises aesthetic quality over the MemRoPE cache.</p>
+    <p class="takeaway" style="margin-top:1.6rem">Without retraining, on every other generator the policy attains the best subject consistency, motion smoothness, and imaging quality, and raises aesthetic quality over the MemRoPE cache.</p>
     <div class="table-wrap">
       <table>
         <caption>Transfer to other generators on long video generation, without retraining. RAVEN<sup>*</sup> is RAVEN after CM-GRPO fine-tuning.</caption>
@@ -319,9 +310,9 @@
     </div>
   </div>
 
-  <!-- 4.3 Multi-prompt -->
+  <!-- 4.2 Multi-prompt -->
   <div class="wrap wide">
-    <h3 class="res-h"><span class="res-n">4.3</span>Multi-prompt generation</h3>
+    <h3 class="res-h"><span class="res-n">4.2</span>Multi-prompt generation</h3>
     <p class="res-sub">Six prompts per video, switching every 10&nbsp;s. All methods recache the most recent frames at each switch. The long-video and multi-prompt policies are composed by summing logits for two chunks after each switch.</p>
     <div class="player" data-groups="multi,multi_tr"></div>
   </div>
@@ -352,9 +343,9 @@
     </div>
   </div>
 
-  <!-- 4.4 Analysis -->
+  <!-- 4.3 Analysis -->
   <div class="wrap">
-    <h3 class="res-h"><span class="res-n">4.4</span>What the policy learns</h3>
+    <h3 class="res-h"><span class="res-n">4.3</span>What the policy learns</h3>
     <div class="two">
       <figure class="card fig">
         <img src="static/images/analysis_heatmap.png" alt="Drops per decision for low- and high-motion prompts" loading="lazy">
@@ -370,7 +361,7 @@
     </div>
     <p class="takeaway">High-motion prompts receive nearly twice as many drops, and across all prompts the dynamic degree correlates with the number of sink drops (Spearman $\rho = 0.66$, $p < 10^{-12}$).</p>
 
-    <h3 class="res-h"><span class="res-n">4.5</span>Why the sequential MDP matters</h3>
+    <h3 class="res-h"><span class="res-n">4.4</span>Why the sequential MDP matters</h3>
     <figure class="card fig">
       <img src="static/images/ablation_collapse.png" alt="Mask collapse without the sequential MDP" loading="lazy">
       <figcaption>(Left) Drop rate of each (denoising step, cache frame) pair. (Right) Entropy of the mask during training. Open markers indicate that the policy drops nothing.</figcaption>
