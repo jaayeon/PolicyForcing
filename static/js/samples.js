@@ -109,29 +109,6 @@ window.SAMPLES = [
   "prompt": "A little man carrying blocks, walking through an art gallery with a curious expression. The gallery is filled with modern paintings and sculptures, and the blocks he carries are colorful and varied. He pauses in front of a large abstract painting, contemplating it thoughtfully. Natural lighting highlights his joyful demeanor. Medium shot, slightly overhead view."
  },
  {
-  "id": "cf_memflow_069",
-  "group": "multi",
-  "gen": "Causal Forcing",
-  "vid": "memflow_069",
-  "segments": [
-   "a beautiful ice sculpture of a swan",
-   "an artist… adding a final detail",
-   "a child in a puffy snowsuit approaches",
-   "the child gently touches the sculpture’s wing",
-   "carves a small, simple ice feather and gives it to the child",
-   "watches the child run off with the ice feather"
-  ],
-  "tag": "Fig. 3",
-  "prompts": [
-   "A beautiful ice sculpture of a swan is on display at a winter festival in a city park. The sculpture glitters under the festival lights. Snow is gently falling.",
-   "The beautiful ice sculpture of a swan at the winter festival is being worked on by its creator, an artist in a warm parka, who is adding a final detail with a small chisel. The snow falls gently.",
-   "The artist and the ice sculpture of a swan are at the winter festival. A child in a puffy snowsuit approaches, their face full of wonder as they look at the glittering swan. The festival lights are colorful.",
-   "The artist at the winter festival smiles at the curious child and shows them how a small touch with a warm glove can smooth the ice on the swan sculpture. The child gently touches the sculpture's wing.",
-   "The artist and the child are at the winter festival. The artist carves a small, simple ice feather and gives it to the child as a souvenir. The child is thrilled. The swan sculpture gleams.",
-   "The artist stands back and watches the child run off with the ice feather, then turns to admire their magnificent swan ice sculpture, a temporary masterpiece at the snowy winter festival."
-  ]
- },
- {
   "id": "sf_memflow_005",
   "group": "multi",
   "gen": "Self Forcing",
@@ -152,29 +129,6 @@ window.SAMPLES = [
    "The Roman legionary in full armor on the stone path offers the small, lost girl a piece of bread from his satchel. She hesitates for a moment before taking it and eating hungrily. The forest grows darker.",
    "The Roman legionary in full armor on the stone path gently takes the small, lost girl's hand. He helps her to her feet, his large, armored hand dwarfing hers. The first stars begin to appear in the sky.",
    "The Roman legionary in full armor and the small girl walk hand-in-hand down the stone path, away from the dense forest. The legionary is no longer a soldier on patrol, but a protector guiding a lost child home."
-  ]
- },
- {
-  "id": "cf_memflow_071",
-  "group": "multi",
-  "gen": "Causal Forcing",
-  "vid": "memflow_071",
-  "segments": [
-   "a sandcastle stands on a beach… the tide is coming in",
-   "a small, playful dog… running near the water’s edge",
-   "a wave washes over the outer wall of the sandcastle",
-   "the girl tries to build a new wall",
-   "a large wave… completely washing away the sandcastle",
-   "starts a game of fetch with the dog"
-  ],
-  "tag": "Fig. 1",
-  "prompts": [
-   "A sandcastle stands on a beach. The tide is coming in, and small waves are washing closer to the castle.",
-   "The sandcastle on the beach is being anxiously watched by a little girl who built it. A small, playful dog with a wagging tail is running near the water's edge.",
-   "The sandcastle, the little girl, and the playful dog are on the beach. A wave washes over the outer wall of the sandcastle, and the girl gasps. The dog barks at the wave.",
-   "The sandcastle, the little girl, and the playful dog are on the beach. The girl tries to build a new wall to protect her castle, while the dog playfully chases the receding waves.",
-   "A large wave crashes onto the beach, completely washing away the sandcastle. The little girl looks sad for a moment. The dog comes over and licks her hand.",
-   "The little girl and the playful dog are on the beach where the sandcastle used to be. She laughs, her sadness forgotten, and starts a game of fetch with the dog along the water's edge."
   ]
  },
  {
