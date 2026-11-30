@@ -316,3 +316,13 @@ td u { text-decoration-thickness: 1px; text-underline-offset: 2px; }
   .grad-row { grid-template-columns: 1fr; }
   .grad-arrow { margin: 0 auto; transform: rotate(90deg); }
 }
+
+/* Question cards: colors match the figure legend */
+.why-h { display: flex; align-items: center; gap: 0.45rem; }
+.why-ic { width: 16px; height: 16px; flex: 0 0 16px; }
+.why-err { border-top: 3px solid #EA4335; }
+.why-err .why-h { color: #C5221F; }
+.why-prm { border-top: 3px solid #F29900; }
+.why-prm .why-h { color: #B06000; }
+.why-stp { border-top: 3px solid #9334E6; }
+.why-stp .why-h { color: #7627BB; }

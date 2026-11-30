@@ -207,16 +207,16 @@
     </figure>
 
     <div class="why-grid">
-      <div class="why">
-        <div class="why-h">Errors propagate</div>
+      <div class="why why-err">
+        <div class="why-h"><svg class="why-ic" viewBox="0 0 16 16" aria-hidden="true"><defs><pattern id="hcE" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#AECBFA"/><rect width="2" height="5" fill="#EE675C"/></pattern></defs><rect x="1" y="1" width="14" height="14" rx="3" fill="url(#hcE)"/></svg>Errors propagate</div>
         <p>Errors in generated frames flow back through the cache and accumulate over a minute-long rollout.</p>
       </div>
-      <div class="why">
-        <div class="why-h">Prompts interfere</div>
+      <div class="why why-prm">
+        <div class="why-h"><svg class="why-ic" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="7.5" fill="#F29900"/><path d="M1.2 -4.8 L-2.8 0.8 L0 0.8 L-1.2 4.8 L2.8 -0.8 L0 -0.8 Z" fill="#fff"/></svg>Prompts interfere</div>
         <p>After a prompt switch, cached content from the previous prompt pulls the video back toward the old scene.</p>
       </div>
-      <div class="why">
-        <div class="why-h">Varies across steps</div>
+      <div class="why why-stp">
+        <div class="why-h"><svg class="why-ic" viewBox="0 0 16 16" aria-hidden="true"><defs><pattern id="hcS" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#AECBFA"/><rect width="2" height="5" fill="#EE675C"/></pattern></defs><rect x="1" y="1" width="14" height="7" rx="2" fill="#AECBFA"/><rect x="1" y="8" width="14" height="7" rx="2" fill="url(#hcS)"/></svg>Varies across steps</div>
         <p>Each denoising step shapes a different aspect of the chunk, so the same cached frame can help at one step and hurt at another.</p>
       </div>
     </div>
