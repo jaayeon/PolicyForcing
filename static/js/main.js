@@ -21,7 +21,7 @@
     var items = SAMPLES.filter(function (s) { return groups.indexOf(s.group) >= 0; });
     if (!items.length) { root.textContent = 'Videos not found. Run tools/build_assets.py.'; return; }
 
-    root.appendChild(el('div', 'col-heads', '<span>Baseline<small>original cache</small></span><span>+ Fixed-rule cache<small>MemRoPE</small></span><span class="ours">+ Ours<small>learned policy</small></span>'));
+    root.appendChild(el('div', 'col-heads', '<span>Baseline</span><span>+ Fixed-rule cache</span><span class="ours">+ Ours <small>(learned policy)</small></span>'));
     var video = el('video');
     video.muted = true; video.loop = true; video.playsInline = true;
     video.setAttribute('muted', ''); video.setAttribute('playsinline', ''); video.setAttribute('preload', 'none');
