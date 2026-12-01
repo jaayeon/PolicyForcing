@@ -115,6 +115,7 @@ p { margin: 0 0 0.8rem; }
   margin-bottom: 0.35rem;
 }
 .col-heads .ours { color: var(--blue); }
+.col-heads small { display: block; font-weight: 400; font-size: 0.72em; color: var(--muted, #5F6368); margin-top: 0.05rem; }
 
 /* ---------------------------------------------------------------- TL;DR */
 .tldr {
