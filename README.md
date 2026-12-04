@@ -4,7 +4,7 @@
 </h2>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/arXiv-coming_soon-b31b1b.svg" alt="arXiv (coming soon)">
+  <a href="https://arxiv.org/abs/2612.03240"><img src="https://img.shields.io/badge/arXiv-2612.03240-b31b1b.svg" alt="arXiv"></a>
   <a href="https://jaayeon.github.io/PolicyForcing/"><img src="https://img.shields.io/badge/Project_Page-Policy_Forcing-green" alt="Project Page"></a>
 </p>
 
@@ -28,7 +28,7 @@
 @article{lee2026policyforcing,
   title   = {Policy Forcing: Learning KV Cache Masking Policy for AR Video Generation},
   author  = {Lee, Jaa-Yeon and Ye, Jong Chul},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2612.03240},
   year    = {2026}
 }
 ```
