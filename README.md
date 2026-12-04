@@ -25,11 +25,14 @@
 ## Citation
 
 ```bibtex
-@article{lee2026policyforcing,
-  title   = {Policy Forcing: Learning KV Cache Masking Policy for AR Video Generation},
-  author  = {Lee, Jaa-Yeon and Ye, Jong Chul},
-  journal = {arXiv preprint arXiv:2612.03240},
-  year    = {2026}
+@misc{lee2026policyforcinglearningkv,
+  title         = {Policy Forcing: Learning KV Cache Masking Policy for AR Video Generation},
+  author        = {Jaa-Yeon Lee and Jong Chul Ye},
+  year          = {2026},
+  eprint        = {2612.03240},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.03240}
 }
 ```
 
